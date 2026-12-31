@@ -6,7 +6,7 @@ Build a compact, 3D-printed control deck for a **Gen 2 S3XY Commander**. Four MX
 
 The deck was designed to come out of the car for charging or service. The curved dock stays attached to the mounting surface. Slide the cartridge about 8 mm along the dock, then lift it off. Its front USB-C port is accessible with the cartridge installed or removed.
 
-**3D models.** All printable models are prepared for Printables, including the chassis, curved dock, battery tray and sculpted keycap, with STEP files for CAD editing. The Printables download link will be added here when the listing is live.
+**3D models.** Get the chassis, curved dock, battery tray and sculpted keycap from the [project listing on Printables](https://www.printables.com/model/1992526-diy-4-button-deck-for-s3xy-commander-slide-off-car).
 
 ## Make one
 

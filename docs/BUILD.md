@@ -12,7 +12,7 @@
 | As needed | Thin insulated hookup wire, USB-C data cable and adhesive suitable for the mounting surface |
 | Optional for bench testing | A compatible single-cell battery. The tray models a **Ø12.3 × 30 mm** envelope. Check fit with the cell's leads and protection circuit. |
 
-All printable models are prepared for Printables. The listing link will be added to the [project README](../README.md) once it is live.
+[Download the 3D models on Printables](https://www.printables.com/model/1992526-diy-4-button-deck-for-s3xy-commander-slide-off-car).
 
 ## 2. Print and dry-fit
 
