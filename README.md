@@ -36,7 +36,7 @@ The original builder printed and fit-tested the final 3.7 mm socket keycap with 
 
 ## Credits and AI disclosure
 
-Thanks to **Beat-YT** for publishing the ESP32 virtual-button project that made this build possible. This project builds on that implementation and adapts the idea to multiple independently pairable identities on the XIAO nRF52840 Sense. Beat's original MIT copyright and permission notice are preserved here. [Upstream project](https://github.com/Beat-YT/s3xy-virtual-button) · [MIT notice](LICENSES/Beat-YT-MIT.txt)
+**Beat-YT** authored the original ESP32 virtual button and documented the S3XY button application protocol used here. That work made the XIAO nRF52840 Sense port possible. This project adds a Zephyr implementation with four separately pairable buttons, USB bench controls, and a printable enclosure. Beat's original MIT copyright and permission notice are included in this repository. [Beat-YT/s3xy-virtual-button](https://github.com/Beat-YT/s3xy-virtual-button) · [MIT notice](LICENSES/Beat-YT-MIT.txt)
 
 This project was developed with **OpenAI Codex**. AI helped design and revise the CAD, develop the firmware and USB controls, and write the documentation. The builder defined the project, supplied hardware measurements, printed prototypes and tested the keycap fit.
 

@@ -9,6 +9,8 @@ by four optional physical switches.
 The three-identity predecessor was verified with a real Commander. The current
 four-identity build needs hardware validation. See [Verification](#verification).
 
+The Zephyr firmware uses the button protocol documented by **Beat-YT** in the original ESP32 virtual-button project. [Upstream source](https://github.com/Beat-YT/s3xy-virtual-button) · [Upstream MIT notice](../LICENSES/Beat-YT-MIT.txt)
+
 ## Build and flash
 
 The included `s3xy-bench.uf2` is a bench image for the Sense board. The source build uses the following target and toolchain.
