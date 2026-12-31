@@ -1,0 +1,28 @@
+&gpio0 {
+	/* D5 uses GPIO SENSE for low-power edge detection. */
+	sense-edge-mask = <0x20>;
+};
+
+&gpio1 {
+	/* D6–D8 use GPIO SENSE for low-power edge detection. */
+	sense-edge-mask = <0x3800>;
+};
+
+/* The header pins serve as switches. Serial controls use USB CDC ACM. */
+&i2c1 {
+	status = "disabled";
+};
+
+&uart0 {
+	status = "disabled";
+};
+
+&spi2 {
+	status = "disabled";
+};
+
+/ {
+	lsm6ds3tr-c-en {
+		/delete-property/ regulator-boot-on;
+	};
+};

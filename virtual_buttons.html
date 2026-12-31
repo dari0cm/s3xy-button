@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>S3XY Button Bench</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: system-ui, sans-serif;
+      color: #eef4f3;
+      background: #101413;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    main { max-width: 56rem; margin: 0 auto; padding: 3rem 1.25rem; }
+    header, .slot, .controls {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: .75rem;
+    }
+    header { justify-content: space-between; margin-bottom: 1.5rem; }
+    h1 { font-size: clamp(1.7rem, 5vw, 2.4rem); margin: 0; }
+    h2 { font-size: 1rem; margin: 0 0 .25rem; }
+    p { margin: 0; }
+    #slots { display: grid; gap: .65rem; }
+    .slot {
+      background: #19201e;
+      border: 1px solid #303d39;
+      border-radius: .65rem;
+      padding: .9rem 1rem;
+      justify-content: space-between;
+    }
+    .state { color: #a6b8b2; font-size: .9rem; }
+    .state[data-state="pairing"], .state[data-state="ready"] { color: #8ee8bd; }
+    button {
+      font: inherit;
+      font-size: .9rem;
+      font-weight: 600;
+      color: #eef4f3;
+      border: 1px solid #49615a;
+      border-radius: .4rem;
+      background: #232f2b;
+      padding: .48rem .7rem;
+      cursor: pointer;
+    }
+    button:not(:disabled):hover { background: #34443e; }
+    button:focus-visible { outline: 2px solid #8ee8bd; outline-offset: 3px; }
+    button:disabled { opacity: .43; cursor: default; }
+    #connection:not(:disabled) { background: #8ee8bd; color: #0e241a; }
+    #message { color: #b6c8c0; margin-top: 1rem; min-height: 2.5rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>S3XY Button Bench</h1>
+      <button id="connection" type="button">Connect USB</button>
+    </header>
+    <section id="slots" aria-label="Button slots"></section>
+    <p id="message" role="status">Plug in the XIAO and select its USB serial port.</p>
+  </main>
+
+  <template id="slot-template">
+    <article class="slot">
+      <div>
+        <h2></h2>
+        <p class="state"></p>
+      </div>
+      <div class="controls">
+        <button type="button" class="pair" disabled>Pair</button>
+        <button type="button" class="unpair" disabled>Unpair</button>
+        <button type="button" data-gesture="1" disabled>Single press</button>
+        <button type="button" data-gesture="2" disabled>Double press</button>
+        <button type="button" data-gesture="3" disabled>Long press</button>
+      </div>
+    </article>
+  </template>
+
+  <script>
+    "use strict";
+
+    const states = {
+      unpaired: "Unpaired",
+      pairing: "Ready to pair",
+      connecting: "Connecting",
+      reconnecting: "Waiting for Commander",
+      ready: "Connected"
+    };
+    const gestureNames = ["Single press", "Double press", "Long press"];
+    const serial = navigator.serial;
+    const linux = /Linux/i.test(navigator.userAgent);
+    const connectionButton = document.querySelector("#connection");
+    const message = document.querySelector("#message");
+    const slots = document.querySelector("#slots");
+    const template = document.querySelector("#slot-template");
+    const encoder = new TextEncoder();
+    const rows = new Map();
+    let session = null;
+    let busy = false;
+
+    for (let slot = 1; slot <= 4; slot++) {
+      const row = template.content.firstElementChild.cloneNode(true);
+      row.querySelector("h2").textContent = "Button " + slot;
+      const state = row.querySelector(".state");
+      const pair = row.querySelector(".pair");
+      const unpair = row.querySelector(".unpair");
+      const gestures = row.querySelectorAll("[data-gesture]");
+
+      pair.setAttribute("aria-label", "Pair Button " + slot);
+      pair.addEventListener("click", () => send(session, "PAIR " + slot));
+      unpair.setAttribute("aria-label", "Unpair Button " + slot);
+      unpair.addEventListener("click", () => {
+        if (window.confirm("Forget the XIAO’s bond for Button " + slot +
+            "? Remove its old entry in the S3XY app before pairing it again.")) {
+          void send(session, "UNPAIR " + slot);
+        }
+      });
+      for (const button of gestures) {
+        const gesture = button.dataset.gesture;
+        button.setAttribute("aria-label", gestureNames[gesture - 1] + ", Button " + slot);
+        button.addEventListener("click", () => send(session, "PRESS " + slot + " " + gesture));
+      }
+      rows.set(slot, { state, pair, unpair, gestures });
+      setState(slot);
+      slots.append(row);
+    }
+
+    function setState(slot, status) {
+      const { state, pair, unpair, gestures } = rows.get(slot);
+      state.textContent = states[status] ?? "—";
+      state.dataset.state = status ?? "";
+      pair.disabled = status !== "unpaired";
+      unpair.disabled = !session?.canUnpair || (status !== "ready" && status !== "reconnecting");
+      unpair.title = session?.verified && !session.canUnpair
+        ? "Update the XIAO firmware to enable unpairing over USB."
+        : "";
+      for (const button of gestures) {
+        button.disabled = status !== "ready";
+      }
+    }
+
+    function updateConnectionButton() {
+      connectionButton.disabled = busy || !serial;
+      connectionButton.textContent = session ? "Disconnect" : "Connect USB";
+    }
+
+    function handleLine(current, line) {
+      if (session !== current) return;
+      if (line === "S3XY BENCH 1" && !current.verified) {
+        current.verified = true;
+        message.textContent = "Select Pair beside an unpaired button.";
+        void send(current, "STATUS");
+        return;
+      }
+      if (!current.verified) return;
+      if (line === "CAPS UNPAIR") {
+        current.canUnpair = true;
+        for (const [slot, row] of rows) setState(slot, row.state.dataset.state);
+        return;
+      }
+
+      const state = /^STATE ([1-4]) (unpaired|pairing|connecting|reconnecting|ready)$/.exec(line);
+      const paired = /^OK PAIR ([1-4])$/.exec(line);
+      const unpaired = /^OK UNPAIR ([1-4])$/.exec(line);
+      const pressed = /^OK PRESS ([1-4]) ([1-3])$/.exec(line);
+      if (state) {
+        setState(Number(state[1]), state[2]);
+      } else if (paired) {
+        message.textContent = "Button " + paired[1] + " is advertising. Open Add S3XY Button in the S3XY app.";
+      } else if (unpaired) {
+        message.textContent = "Button " + unpaired[1] + " bond cleared on the XIAO. Remove its old S3XY app entry before pairing again.";
+        void send(current, "STATUS");
+      } else if (pressed) {
+        message.textContent = "Button " + pressed[1] + " · " + gestureNames[pressed[2] - 1] + " queued for BLE.";
+      } else if (line.startsWith("ERR ")) {
+        message.textContent = line.slice(4);
+      }
+    }
+
+    async function read(current) {
+      const decoder = new TextDecoder();
+      let pending = "";
+      let reason = "The XIAO was disconnected.";
+      try {
+        while (session === current) {
+          const { value, done } = await current.reader.read();
+          if (done) break;
+          pending += decoder.decode(value, { stream: true });
+          const lines = pending.split("\n");
+          pending = lines.pop();
+          for (const line of lines) handleLine(current, line.trim());
+          if (pending.length > 4096) pending = "";
+        }
+      } catch (error) {
+        reason = "Serial connection closed. " + error.message;
+      } finally {
+        current.reader.releaseLock();
+      }
+      if (session === current) void disconnect(reason);
+    }
+
+    async function send(current, command) {
+      if (!current || session !== current) return;
+      try {
+        await current.writer.write(encoder.encode(command + "\n"));
+      } catch (error) {
+        if (session === current) void disconnect("Could not write to the XIAO. " + error.message);
+      }
+    }
+
+    function poll(current) {
+      if (session !== current) return;
+      if (!current.verified && performance.now() >= current.deadline) {
+        void disconnect("The port did not respond as an S3XY Button Bench. Check the port and firmware.");
+      } else if (current.writer.desiredSize > 0) {
+        void send(current, current.verified ? "STATUS" : "HELLO");
+      }
+    }
+
+    async function connect() {
+      busy = true;
+      updateConnectionButton();
+      let port;
+      let opened = false;
+      try {
+        port = await serial.requestPort();
+        await port.open({ baudRate: 115200 });
+        opened = true;
+        // Some serial drivers reject explicit modem-control signals.
+        // Continue with the driver's defaults and verify with HELLO.
+        await port.setSignals({ dataTerminalReady: true }).catch(() => {});
+        const current = {
+          port,
+          reader: port.readable.getReader(),
+          writer: port.writable.getWriter(),
+          verified: false,
+          canUnpair: false,
+          deadline: performance.now() + 6000
+        };
+        session = current;
+        message.textContent = "Checking the XIAO’s firmware…";
+        current.readTask = read(current);
+        current.timer = setInterval(() => poll(current), 750);
+        poll(current);
+      } catch (error) {
+        if (opened) await port.close().catch(() => {});
+        if (error.name === "NotFoundError") {
+          message.textContent = linux
+            ? "Select the XIAO’s USB serial port. If it is missing, check /dev/ttyACM* and try desktop Google Chrome."
+            : "Select the XIAO’s USB serial port to connect.";
+        } else {
+          message.textContent = "Could not open the port. Close any other serial app. " +
+            (linux ? "Check access to /dev/ttyACM* and the dialout group. " : "") + error.message;
+        }
+      } finally {
+        busy = false;
+        updateConnectionButton();
+      }
+    }
+
+    async function disconnect(reason) {
+      const current = session;
+      if (!current) return;
+      session = null;
+      busy = true;
+      clearInterval(current.timer);
+      for (const slot of rows.keys()) setState(slot);
+      message.textContent = reason;
+      updateConnectionButton();
+      try {
+        await current.reader.cancel().catch(() => {});
+        await current.readTask;
+        current.writer.releaseLock();
+        await current.port.close();
+      } catch (error) {
+        if (current.port.connected) message.textContent = reason + " " + error.message;
+      } finally {
+        busy = false;
+        updateConnectionButton();
+      }
+    }
+
+    connectionButton.addEventListener("click", () => {
+      if (session) void disconnect("Disconnected.");
+      else if (!busy && serial) void connect();
+    });
+
+    if (serial) {
+      serial.addEventListener("disconnect", (event) => {
+        if (session && event.target === session.port) void disconnect("The XIAO was disconnected.");
+      });
+    } else if (!window.isSecureContext) {
+      message.textContent = "Copy this HTML file to your computer and open it directly in desktop Chrome or Edge.";
+    } else {
+      message.textContent = "Web Serial is unavailable in this browser. Open the file in desktop Chrome or Edge.";
+    }
+    updateConnectionButton();
+  </script>
+</body>
+</html>
