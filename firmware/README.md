@@ -117,6 +117,8 @@ active pairing selection. Bonds are stored in NVS.
 
 ## Battery operation
 
+The prototype uses an **Akyga AKY0384 (LP601730)**, a 3.7 V nominal, 250 mAh single-cell LiPo pack. Its built-in protection module includes over-discharge protection. [Akyga product specifications](https://b2b.akyga.com/en/eacuxxxaky-08774-aky0384.html) · [Pack specification, protection section](https://www.rcscomponents.kiev.ua/datasheets/AKY0384.pdf#page=9)
+
 The firmware configures P0.13 as an input with no internal pull. Confirm the resulting charge current and charger voltage against your board revision and cell datasheet before connecting a cell. The USB `CHARGE` command reports the pin configuration. The firmware does not measure charge current or cell temperature. [Seeed hardware guide](https://wiki.seeedstudio.com/XIAO_BLE/)
 
 The CPU uses System ON idle between BLE, GPIO and USB events. It retains active
@@ -129,8 +131,9 @@ loop, which otherwise wakes only for advertising deadlines or retries.
 - A gesture made while disconnected can speed up reconnecting. Gestures are
   delivered only when a connection is ready.
 - The GPIO interrupts use the Nordic SENSE mechanism, and the XIAO Sense IMU
-  supply is left off. Battery current and reconnection latency have yet to be
-  measured with this revision.
+  supply is left off.
+
+**Runtime measurements pending.** Measure battery-side current with USB disconnected during connected idle, button use, and advertising and reconnection after the car sleeps and wakes. Use the average over a representative cycle and the pack's usable capacity to estimate battery life, then decide whether additional power optimizations are worthwhile.
 
 ## Optional physical switches
 

@@ -10,7 +10,7 @@
 | 1 | Seeed Studio XIAO nRF52840 Sense |
 | 4 | M2 countersunk screws, approximately 3.9 mm overall, 3.4 mm head diameter and 2.2 mm of thread |
 | As needed | Thin insulated hookup wire, USB-C data cable and adhesive suitable for the mounting surface |
-| Optional for bench testing | A compatible single-cell battery. The tray models a **Ø12.3 × 30 mm** envelope. Check fit with the cell's leads and protection circuit. |
+| 1 for battery operation | Akyga AKY0384 (LP601730), the protected 3.7 V, 250 mAh single-cell LiPo installed in the prototype. Its nominal size is 30 × 17 × 6 mm. [Akyga specifications](https://b2b.akyga.com/en/eacuxxxaky-08774-aky0384.html) |
 
 [Download the 3D models on Printables](https://www.printables.com/model/1992526-diy-4-button-deck-for-s3xy-commander-slide-off-car).
 
@@ -43,7 +43,7 @@
 ## 5. Assemble the deck
 
 1. Seat the switches in the chassis. Position the XIAO with USB-C facing the front opening and make sure your cable plug clears the fascia.
-2. If you are fitting a battery, check the cell's allowed charge voltage, current and temperature range against the charger on your exact board revision. Follow the documented battery pad polarity. The printed tray is a dimensional reference. [Seeed XIAO nRF52840 Sense datasheet and hardware guide](https://wiki.seeedstudio.com/XIAO_BLE/)
+2. Dry-fit the battery, connector and leads in the tray without compressing the pouch. The cylindrical battery in earlier CAD is a packaging placeholder. Check the cell's allowed charge voltage, current and temperature range against the charger on your board revision and follow the documented battery pad polarity. [Seeed XIAO nRF52840 Sense datasheet and hardware guide](https://wiki.seeedstudio.com/XIAO_BLE/)
 3. Route wires away from the slide rails and switch pins. Install the tray with four short countersunk M2 screws. Fit the keycaps and check that every switch travels fully and springs back with the tray installed.
 4. Dry-fit the dock on the car with enough end clearance for the slide-off motion. Attach the dock only after the fit and wireless tests pass. Slide the cartridge back into its operating position.
 

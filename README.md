@@ -32,7 +32,7 @@ The USB controls use the same gesture dispatch path, so you can test pairing and
 
 ## Validation
 
-The original builder printed and fit-tested the final 3.7 mm socket keycap with the bottom lip removed. The previous three-button firmware paired and sent all three gesture types on a real Gen 2 Commander. The current four-button source is included. Four-slot operation, reconnection after vehicle sleep, and battery runtime remain to be verified on hardware. [Firmware verification notes](firmware/README.md#verification)
+The original builder printed and fit-tested the final 3.7 mm socket keycap with the bottom lip removed. The previous three-button firmware paired and sent all three gesture types on a real Gen 2 Commander. The current four-button source is included. Four-slot operation and reconnection after vehicle sleep remain to be verified on hardware. Battery current measurements are still pending. Those measurements will inform the runtime estimate and whether further power tuning is worthwhile. [Firmware verification notes](firmware/README.md#verification) · [Installed battery and runtime notes](firmware/README.md#battery-operation)
 
 ## Credits and AI disclosure
 
