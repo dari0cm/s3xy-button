@@ -133,7 +133,19 @@ loop, which otherwise wakes only for advertising deadlines or retries.
 - The GPIO interrupts use the Nordic SENSE mechanism, and the XIAO Sense IMU
   supply is left off.
 
-**Runtime measurements pending.** Measure battery-side current with USB disconnected during connected idle, button use, and advertising and reconnection after the car sleeps and wakes. Use the average over a representative cycle and the pack's usable capacity to estimate battery life, then decide whether additional power optimizations are worthwhile.
+### Battery runtime estimate
+
+The builder measured the following battery-side currents on the assembled deck.
+
+| State | Measured current |
+| --- | ---: |
+| Asleep | 16.8 µA |
+| Awake and trying to reconnect | About 260 µA |
+| Connected to the Commander | 460–550 µA |
+
+With **45 minutes connected and 23 hours 15 minutes asleep per day**, the connected time uses 0.345–0.413 mAh and sleep uses 0.391 mAh. Total use is approximately **0.736–0.803 mAh per day**. Dividing the AKY0384's rated **250 mAh** by that draw gives **311–340 days**, or roughly **10–11 months**.
+
+This estimate assumes the pack delivers its rated capacity and assigns no separate time to reconnection. Actual runtime still needs a longer test that includes car sleep and wake cycles, reconnect time, usable capacity, and self-discharge. Those results will guide any further power optimization.
 
 ## Optional physical switches
 

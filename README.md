@@ -32,7 +32,7 @@ The USB controls use the same gesture dispatch path, so you can test pairing and
 
 ## Validation
 
-The original builder printed and fit-tested the final 3.7 mm socket keycap with the bottom lip removed. The previous three-button firmware paired and sent all three gesture types on a real Gen 2 Commander. The current four-button source is included. Four-slot operation and reconnection after vehicle sleep remain to be verified on hardware. Battery current measurements are still pending. Those measurements will inform the runtime estimate and whether further power tuning is worthwhile. [Firmware verification notes](firmware/README.md#verification) · [Installed battery and runtime notes](firmware/README.md#battery-operation)
+The original builder printed and fit-tested the final 3.7 mm socket keycap with the bottom lip removed. The previous three-button firmware paired and sent all three gesture types on a real Gen 2 Commander. The current four-button source is included. Four-slot operation and reconnection after vehicle sleep remain to be verified on hardware. Measured currents give a nominal estimate of about **10–11 months** on the 250 mAh AKY0384 at 45 minutes connected per day. Actual runtime still needs a longer test. [Firmware verification notes](firmware/README.md#verification) · [Battery runtime estimate](firmware/README.md#battery-runtime-estimate)
 
 ## Credits and AI disclosure
 

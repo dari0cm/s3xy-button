@@ -23,6 +23,6 @@ The CPU idles between Bluetooth, USB and GPIO events. A bonded slot advertises q
 
 ## Validation
 
-The previous three-identity firmware was verified on a real Gen 2 Commander for pairing and single, double and long presses. The source in this repository is configured for four identities. Pairing all four, reconnecting after the vehicle sleeps, and measuring battery runtime are still hardware validation items.
+The previous three-identity firmware was verified on a real Gen 2 Commander for pairing and single, double and long presses. The source in this repository is configured for four identities. Pairing all four and verifying reconnection after vehicle sleep are still hardware validation items. Battery-side current measurements support a [preliminary runtime estimate](../firmware/README.md#battery-runtime-estimate). A longer test will establish real runtime and whether further power tuning is worthwhile.
 
 Use the [firmware guide](../firmware/README.md) for the build target, USB commands and test procedure, and the [deck build guide](BUILD.md) for printing, wiring and assembly.
